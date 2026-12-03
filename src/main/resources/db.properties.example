@@ -1,0 +1,5 @@
+# Copy this file to db.properties and fill in your local MySQL credentials.
+db.url=jdbc:mysql://localhost:3306/ndagani_pos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Nairobi
+db.username=root
+db.password=YOUR_MYSQL_PASSWORD
+db.driver=com.mysql.cj.jdbc.Driver

@@ -1,0 +1,17 @@
+# Compiled class files and build output
+target/
+*.class
+
+# Local database credentials (keep out of Git)
+src/main/resources/db.properties
+
+# IDE files
+.idea/
+*.iml
+nbactions.xml
+nb-configuration.xml
+
+# OS and logs
+.DS_Store
+Thumbs.db
+*.log
