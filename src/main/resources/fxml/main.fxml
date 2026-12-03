@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="540.0" prefWidth="820.0" xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.ndaganiagrovet.pos.controller.MainController">
+    <top>
+        <VBox>
+            <MenuBar fx:id="menuBar">
+                <Menu text="File">
+                    <MenuItem onAction="#handleLogout" text="Logout"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem onAction="#handleExit" text="Exit"/>
+                </Menu>
+                <Menu fx:id="salesMenu" text="Sales">
+                    <MenuItem fx:id="posMenuItem" onAction="#handleOpenPos" text="Point of Sale (POS)"/>
+                </Menu>
+                <Menu fx:id="inventoryMenu" text="Inventory">
+                    <MenuItem fx:id="stockMenuItem" onAction="#handleViewStock" text="View Stock Levels"/>
+                </Menu>
+                <Menu fx:id="syncMenu" text="Head Office">
+                    <MenuItem fx:id="syncMenuItem" onAction="#handleSyncHeadOffice" text="Sync with Head Office"/>
+                </Menu>
+                <Menu fx:id="adminMenu" text="Administration">
+                    <MenuItem fx:id="backOfficeMenuItem" onAction="#handleOpenBackOffice" text="Open Back-Office"/>
+                    <MenuItem fx:id="adminSettingsMenuItem" onAction="#handleAdminFunctions" text="Admin Functions"/>
+                </Menu>
+            </MenuBar>
+
+            <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="header-bar">
+                <Label styleClass="header-title" text="Ndagani Agrovet POS"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="userInfoLabel" styleClass="header-user" text="User: -"/>
+                <Label fx:id="roleInfoLabel" styleClass="header-user" text="Role: -"/>
+                <Button onAction="#handleLogout" styleClass="secondary-button" text="Logout"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <StackPane>
+            <padding>
+                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0"/>
+            </padding>
+            <VBox maxWidth="620.0" spacing="12.0" styleClass="content-card">
+                <Label fx:id="welcomeLabel" styleClass="brand-title" text="Welcome"/>
+                <Label fx:id="permissionsSummaryLabel" styleClass="brand-subtitle" wrapText="true"/>
+                <Label fx:id="actionStatusLabel" styleClass="field-label" wrapText="true"/>
+            </VBox>
+        </StackPane>
+    </center>
+</BorderPane>
