@@ -2,6 +2,7 @@ package com.ndaganiagrovet.pos;
 
 import com.ndaganiagrovet.pos.dao.ProductDAO;
 import com.ndaganiagrovet.pos.dao.SaleDAO;
+import com.ndaganiagrovet.pos.model.DailySalesRow;
 import com.ndaganiagrovet.pos.model.PaymentMethod;
 import com.ndaganiagrovet.pos.model.Product;
 import com.ndaganiagrovet.pos.model.Sale;
@@ -13,6 +14,7 @@ import com.ndaganiagrovet.pos.payment.Receipt;
 import com.ndaganiagrovet.pos.viewmodel.PosViewModel;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -127,5 +129,7 @@ public class Day2VerificationTest {
         @Override public Optional<Sale> findById(int saleId) { return Optional.empty(); }
         @Override public List<Sale> findAll() { return List.of(); }
         @Override public List<SaleItem> findItemsBySaleId(int saleId) { return List.of(); }
+        @Override public List<DailySalesRow> getDailySalesReport(LocalDate date) { return List.of(); }
+        @Override public BigDecimal getDailyTotal(LocalDate date) { return BigDecimal.ZERO; }
     }
 }

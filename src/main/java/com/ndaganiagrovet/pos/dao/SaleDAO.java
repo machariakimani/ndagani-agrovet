@@ -1,8 +1,11 @@
 package com.ndaganiagrovet.pos.dao;
 
+import com.ndaganiagrovet.pos.model.DailySalesRow;
 import com.ndaganiagrovet.pos.model.Sale;
 import com.ndaganiagrovet.pos.model.SaleItem;
+import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,4 +49,22 @@ public interface SaleDAO {
      * @throws SQLException if a database error occurs
      */
     List<SaleItem> findItemsBySaleId(int saleId) throws SQLException;
+
+    /**
+     * Loads the quantity sold and amount earned per product for a specific date.
+     *
+     * @param date the report date
+     * @return list of aggregated daily sales rows
+     * @throws SQLException if a database error occurs
+     */
+    List<DailySalesRow> getDailySalesReport(LocalDate date) throws SQLException;
+
+    /**
+     * Calculates the total sales revenue for a specific date.
+     *
+     * @param date the target date
+     * @return total revenue in KES (zero if no sales)
+     * @throws SQLException if a database error occurs
+     */
+    BigDecimal getDailyTotal(LocalDate date) throws SQLException;
 }

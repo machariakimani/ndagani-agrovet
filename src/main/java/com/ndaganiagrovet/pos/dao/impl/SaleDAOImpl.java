@@ -2,15 +2,19 @@ package com.ndaganiagrovet.pos.dao.impl;
 
 import com.ndaganiagrovet.pos.dao.SaleDAO;
 import com.ndaganiagrovet.pos.database.DatabaseConnection;
+import com.ndaganiagrovet.pos.model.DailySalesRow;
 import com.ndaganiagrovet.pos.model.PaymentMethod;
 import com.ndaganiagrovet.pos.model.Sale;
 import com.ndaganiagrovet.pos.model.SaleItem;
+import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +39,16 @@ public class SaleDAOImpl implements SaleDAO {
             "SELECT sale_id, user_id, sale_time, payment_method, mpesa_code, total FROM sales ORDER BY sale_time DESC";
     private static final String SELECT_ITEMS_BY_SALE_ID =
             "SELECT sale_id, product_id, quantity, line_total FROM sale_items WHERE sale_id = ?";
+    private static final String SELECT_DAILY_REPORT =
+            "SELECT p.product_id, p.name, SUM(si.quantity) AS qty_sold, SUM(si.line_total) AS amount_earned "
+            + "FROM sale_items si "
+            + "JOIN sales s ON si.sale_id = s.sale_id "
+            + "JOIN products p ON si.product_id = p.product_id "
+            + "WHERE DATE(s.sale_time) = ? "
+            + "GROUP BY p.product_id, p.name "
+            + "ORDER BY amount_earned DESC";
+    private static final String SELECT_DAILY_TOTAL =
+            "SELECT COALESCE(SUM(total), 0) AS daily_total FROM sales WHERE DATE(sale_time) = ?";
 
     @Override
     public int saveSale(Sale sale) throws SQLException {
@@ -181,6 +195,47 @@ public class SaleDAOImpl implements SaleDAO {
             }
         }
         return items;
+    }
+
+    @Override
+    public List<DailySalesRow> getDailySalesReport(LocalDate date) throws SQLException {
+        if (date == null) {
+            throw new IllegalArgumentException("Report date must not be null.");
+        }
+        List<DailySalesRow> rows = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_DAILY_REPORT)) {
+            ps.setDate(1, Date.valueOf(date));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new DailySalesRow(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getInt("qty_sold"),
+                            rs.getBigDecimal("amount_earned")
+                    ));
+                }
+            }
+        }
+        return rows;
+    }
+
+    @Override
+    public BigDecimal getDailyTotal(LocalDate date) throws SQLException {
+        if (date == null) {
+            throw new IllegalArgumentException("Date must not be null.");
+        }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_DAILY_TOTAL)) {
+            ps.setDate(1, Date.valueOf(date));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    BigDecimal total = rs.getBigDecimal("daily_total");
+                    return total != null ? total : BigDecimal.ZERO;
+                }
+            }
+        }
+        return BigDecimal.ZERO;
     }
 
     private Sale mapSaleRow(ResultSet rs) throws SQLException {

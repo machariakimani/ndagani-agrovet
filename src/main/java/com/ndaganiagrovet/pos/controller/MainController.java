@@ -1,10 +1,15 @@
 package com.ndaganiagrovet.pos.controller;
 
+import com.ndaganiagrovet.pos.backoffice.BackOfficeApp;
 import com.ndaganiagrovet.pos.model.User;
 import com.ndaganiagrovet.pos.security.SessionManager;
+import com.ndaganiagrovet.pos.service.HeadOfficeSyncService;
 import com.ndaganiagrovet.pos.util.SceneNavigator;
 import java.io.IOException;
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
 import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -158,19 +163,60 @@ public class MainController {
     @FXML
     private void handleSyncHeadOffice() {
         if (!SessionManager.canSyncHeadOffice()) {
-            actionStatusLabel.setText("Access denied: Head Office synchronization is restricted to Supervisors and Admins.");
+            showAlert(Alert.AlertType.WARNING, "Access Denied",
+                    "Head Office synchronization is restricted to Supervisors and Admins.");
             return;
         }
-        actionStatusLabel.setText("Head Office RMI synchronization will be implemented in Task Six.");
+
+        syncMenuItem.setDisable(true);
+        HeadOfficeSyncService syncService = new HeadOfficeSyncService();
+        Task<String> syncTask = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                return syncService.synchronize();
+            }
+        };
+
+        syncTask.setOnSucceeded(event -> {
+            syncMenuItem.setDisable(false);
+            if (SessionManager.canSell()) {
+                loadPosView();
+            }
+            showAlert(Alert.AlertType.INFORMATION, "Head Office Sync", syncTask.getValue());
+        });
+
+        syncTask.setOnFailed(event -> {
+            syncMenuItem.setDisable(false);
+            Throwable ex = syncTask.getException();
+            if (ex instanceof RemoteException || ex instanceof NotBoundException) {
+                showAlert(Alert.AlertType.WARNING, "Head Office Sync", "Head office offline");
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Head Office Sync Error",
+                        ex != null ? ex.getMessage() : "Synchronization failed.");
+            }
+        });
+
+        Thread worker = new Thread(syncTask, "head-office-sync");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     @FXML
     private void handleOpenBackOffice() {
         if (!SessionManager.canOpenBackOffice()) {
-            actionStatusLabel.setText("Access denied: Back-Office access is restricted to Supervisors and Admins.");
+            showAlert(Alert.AlertType.WARNING, "Access Denied",
+                    "Back-Office access is restricted to Supervisors and Admins.");
             return;
         }
-        actionStatusLabel.setText("Swing Back-Office application will be implemented in Task Five.");
+        BackOfficeApp.launchBackOffice(true);
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     @FXML
