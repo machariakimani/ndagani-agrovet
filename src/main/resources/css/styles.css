@@ -87,3 +87,22 @@
     -fx-border-radius: 8;
     -fx-padding: 24;
 }
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b5e20;
+}
+
+.total-label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b5e20;
+}
+
+.invalid-input {
+    -fx-border-color: #d32f2f;
+    -fx-border-width: 2px;
+    -fx-border-radius: 4px;
+    -fx-focus-color: #d32f2f;
+}

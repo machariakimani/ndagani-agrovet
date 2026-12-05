@@ -3,17 +3,25 @@ package com.ndaganiagrovet.pos.controller;
 import com.ndaganiagrovet.pos.model.User;
 import com.ndaganiagrovet.pos.security.SessionManager;
 import com.ndaganiagrovet.pos.util.SceneNavigator;
+import java.io.IOException;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.layout.BorderPane;
 
 /**
  * Controller for the main role-aware application shell.
  * Configures menu visibility and access permissions based on the authenticated user's role.
  */
 public class MainController {
+
+    @FXML
+    private BorderPane mainBorderPane;
 
     @FXML
     private Menu salesMenu;
@@ -70,6 +78,9 @@ public class MainController {
         welcomeLabel.setText("Welcome, " + currentUser.getUsername());
 
         applyRolePermissions();
+        if (SessionManager.canSell()) {
+            loadPosView();
+        }
     }
 
     private void applyRolePermissions() {
@@ -118,7 +129,21 @@ public class MainController {
             actionStatusLabel.setText("Access denied: You do not have permission to access Point of Sale.");
             return;
         }
-        actionStatusLabel.setText("Point of Sale (POS) module will be implemented in Task Three.");
+        loadPosView();
+    }
+
+    private void loadPosView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/pos.fxml"));
+            Parent posRoot = loader.load();
+            mainBorderPane.setCenter(posRoot);
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Navigation Error");
+            alert.setHeaderText(null);
+            alert.setContentText("Failed to load Point of Sale screen: " + e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     @FXML
