@@ -52,7 +52,19 @@ public class HeadOfficeSyncService {
     public String synchronize() throws RemoteException, NotBoundException, SQLException {
         Registry registry = LocateRegistry.getRegistry(host, port);
         HeadOfficeService headOffice = (HeadOfficeService) registry.lookup(HeadOfficeServer.SERVICE_NAME);
+        return synchronizeWith(headOffice);
+    }
 
+    /**
+     * Applies price updates and submits today's daily total using an already-resolved
+     * {@link HeadOfficeService} reference.
+     *
+     * @param headOffice the remote or local HeadOfficeService instance
+     * @return a human-readable summary of the synchronization
+     * @throws RemoteException if an RMI communication error occurs
+     * @throws SQLException    if reading or updating the local database fails
+     */
+    public String synchronizeWith(HeadOfficeService headOffice) throws RemoteException, SQLException {
         List<PriceUpdate> updates = headOffice.getPriceUpdates();
         int appliedCount = 0;
         for (PriceUpdate update : updates) {

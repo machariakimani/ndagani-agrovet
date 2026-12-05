@@ -131,7 +131,8 @@ public class MainController {
     @FXML
     private void handleOpenPos() {
         if (!SessionManager.canSell()) {
-            actionStatusLabel.setText("Access denied: You do not have permission to access Point of Sale.");
+            showAlert(Alert.AlertType.WARNING, "Access Denied",
+                    "You do not have permission to access Point of Sale.");
             return;
         }
         loadPosView();
@@ -154,10 +155,11 @@ public class MainController {
     @FXML
     private void handleViewStock() {
         if (!SessionManager.canViewStock()) {
-            actionStatusLabel.setText("Access denied: Stock levels are restricted to Supervisors and Admins.");
+            showAlert(Alert.AlertType.WARNING, "Access Denied",
+                    "Stock levels are restricted to Supervisors and Admins.");
             return;
         }
-        actionStatusLabel.setText("Stock Levels view will be available once Inventory/Back-Office is implemented.");
+        BackOfficeApp.launchBackOffice(true);
     }
 
     @FXML
@@ -222,10 +224,11 @@ public class MainController {
     @FXML
     private void handleAdminFunctions() {
         if (!SessionManager.canManageAdmin()) {
-            actionStatusLabel.setText("Access denied: Administrative functions are restricted to Admins.");
+            showAlert(Alert.AlertType.WARNING, "Access Denied",
+                    "Administrative functions are restricted to Admins.");
             return;
         }
-        actionStatusLabel.setText("Administrative management functions are authorized for your ADMIN account.");
+        BackOfficeApp.launchBackOffice(true);
     }
 
     @FXML
