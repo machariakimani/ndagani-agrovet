@@ -80,7 +80,7 @@ public final class DatabaseConnection {
         } catch (SQLException e) {
             throw new SQLException(
                     "Unable to connect to MySQL database at " + url
-                            + ". Ensure MySQL Server is running and db.properties is configured.",
+                            + " (" + e.getMessage() + "). Ensure MySQL Server is running and db.properties is configured.",
                     e.getSQLState(),
                     e.getErrorCode(),
                     e);
