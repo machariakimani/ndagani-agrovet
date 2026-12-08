@@ -9,9 +9,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Provides JDBC connections to the MySQL database using settings loaded from db.properties.
- */
+
+ //Provides JDBC connections to the MySQL database using settings loaded from db.properties.
+
 public final class DatabaseConnection {
 
     private static final String PROPERTIES_RESOURCE = "/db.properties";

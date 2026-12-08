@@ -2,9 +2,8 @@ package com.ndaganiagrovet.pos.model;
 
 import java.math.BigDecimal;
 
-/**
- * Represents one aggregated product row in a daily sales report.
- */
+ //aggregated product row in a daily sales report.
+ 
 public class DailySalesRow {
 
     private final int productId;

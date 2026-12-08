@@ -2,9 +2,9 @@ package com.ndaganiagrovet.pos.model;
 
 import java.math.BigDecimal;
 
-/**
- * Represents an agrovet product mapped to the products table.
- */
+
+ //Represents an agrovet product mapped to the products table.
+ 
 public class Product {
 
     private int productId;
