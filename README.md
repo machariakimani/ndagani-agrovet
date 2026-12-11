@@ -22,7 +22,7 @@ flowchart LR
 
 ## 2. Setup Instructions
 
-1. **Start MySQL Server 8.x** on `localhost:3306`.
+1. **Start MySQL Server 8.x** on `localhost:3307`.
 2. **Create the database and seed data:**
    ```powershell
    mysql -u root -p < schema.sql
@@ -32,7 +32,7 @@ flowchart LR
    ```properties
    db.url=jdbc:mysql://localhost:3306/ndagani_pos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Nairobi
    db.username=root
-   db.password=YOUR_MYSQL_PASSWORD
+   db.password=MYSQL_PASSWORD
    db.driver=com.mysql.cj.jdbc.Driver
    ```
 4. **Build the project:**

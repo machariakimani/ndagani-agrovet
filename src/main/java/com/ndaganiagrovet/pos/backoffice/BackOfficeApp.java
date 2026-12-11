@@ -296,6 +296,7 @@ public class BackOfficeApp {
             productDAO.create(product);
             loadProducts();
             clearProductForm();
+            showSuccess("Product '" + product.getName() + "' added successfully.");
         } catch (IllegalArgumentException | SQLException e) {
             showError("Unable to add product: " + e.getMessage());
         }
@@ -309,6 +310,7 @@ public class BackOfficeApp {
                 return;
             }
             loadProducts();
+            showSuccess("Product '" + product.getName() + "' updated successfully.");
         } catch (IllegalArgumentException | SQLException e) {
             showError("Unable to update product: " + e.getMessage());
         }
@@ -319,9 +321,10 @@ public class BackOfficeApp {
             showError("Select a product from the table first.");
             return;
         }
+        String productName = nameField.getText().trim();
         int confirm = JOptionPane.showConfirmDialog(
                 frame,
-                "Delete selected product?",
+                "Delete selected product '" + productName + "'?",
                 "Confirm Delete",
                 JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) {
@@ -329,9 +332,13 @@ public class BackOfficeApp {
         }
         try {
             int productId = Integer.parseInt(idField.getText().trim());
-            productDAO.delete(productId);
+            if (!productDAO.delete(productId)) {
+                showError("Product not found for deletion.");
+                return;
+            }
             loadProducts();
             clearProductForm();
+            showSuccess("Product '" + productName + "' deleted successfully.");
         } catch (SQLException e) {
             showError("Unable to delete product (it may be referenced by existing sales): " + e.getMessage());
         }
@@ -438,6 +445,10 @@ public class BackOfficeApp {
             }
         };
         worker.execute();
+    }
+
+    private void showSuccess(String message) {
+        JOptionPane.showMessageDialog(frame, message, "Success", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showError(String message) {
